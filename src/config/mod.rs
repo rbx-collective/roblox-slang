@@ -10,7 +10,7 @@ pub fn load_config(path: &Path) -> Result<Config> {
         bail!(
             "Configuration file not found: {}\n\
              \n\
-             Hint: Run `slang-roblox init` to create a default configuration.\n\
+             Hint: Run `roblox-slang init` to create a default configuration.\n\
              Or create the file manually with:\n\
              \n\
              base_locale: en\n\
@@ -35,11 +35,11 @@ pub fn load_config(path: &Path) -> Result<Config> {
         bail!(
             "Configuration file is empty: {}\n\
              \n\
-             Hint: Run `slang-roblox init` to create a default configuration.",
+             Hint: Run `roblox-slang init` to create a default configuration.",
             path.display()
         );
     }
-    let config: Config = serde_yaml::from_str(&content).map_err(|e| {
+    let config: Config = yaml_serde::from_str(&content).map_err(|e| {
         let location = e.location();
         let (line, column) = if let Some(loc) = location {
             (loc.line(), loc.column())
@@ -66,7 +66,7 @@ pub fn load_config(path: &Path) -> Result<Config> {
              - Missing colon after key\n\
              - Wrong field names (check spelling)\n\
              \n\
-             Hint: Compare with the example in the documentation or run `slang-roblox init`.",
+             Hint: Compare with the example in the documentation or run `roblox-slang init`.",
             path.display(),
             line,
             column,

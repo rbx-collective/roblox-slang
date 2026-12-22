@@ -88,14 +88,14 @@ fn bench_yaml_parsing(c: &mut Criterion) {
 
     for size in [100, 1000, 5000].iter() {
         let json = generate_nested_translations(*size);
-        let yaml_str = serde_yaml::to_string(&json).unwrap();
+        let yaml_str = yaml_serde::to_string(&json).unwrap();
 
         group.bench_with_input(
             BenchmarkId::from_parameter(format!("{}_translations", size)),
             size,
             |b, _| {
                 b.iter(|| {
-                    let parsed: Value = serde_yaml::from_str(black_box(&yaml_str)).unwrap();
+                    let parsed: Value = yaml_serde::from_str(black_box(&yaml_str)).unwrap();
                     black_box(parsed);
                 });
             },

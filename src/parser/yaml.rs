@@ -2,8 +2,8 @@ use super::types::*;
 use crate::utils::flatten;
 use crate::utils::validation;
 use anyhow::{bail, Result};
-use serde_yaml::Value;
 use std::path::Path;
+use yaml_serde::Value;
 pub fn parse_yaml_file(path: &Path, locale: &str) -> Result<Vec<Translation>> {
     let content = std::fs::read_to_string(path).map_err(|e| {
         anyhow::anyhow!(
@@ -27,7 +27,7 @@ pub fn parse_yaml_file(path: &Path, locale: &str) -> Result<Vec<Translation>> {
             path.display()
         );
     }
-    let yaml: Value = serde_yaml::from_str(&content).map_err(|e| {
+    let yaml: Value = yaml_serde::from_str(&content).map_err(|e| {
         let location = e.location();
         let (line, column) = if let Some(loc) = location {
             (loc.line(), loc.column())
@@ -186,7 +186,7 @@ ui:
 
     #[test]
     fn test_yaml_to_json_conversion() {
-        let yaml: Value = serde_yaml::from_str(
+        let yaml: Value = yaml_serde::from_str(
             r#"
 test: value
 number: 42
