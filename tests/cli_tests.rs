@@ -1,10 +1,6 @@
-#![allow(deprecated)]
-#![allow(clippy::empty_line_after_doc_comments)]
-#![allow(clippy::doc_lazy_continuation)]
-
 mod common;
 
-use assert_cmd::Command;
+use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::fs;
 use std::time::Duration;
@@ -12,8 +8,7 @@ use std::time::Duration;
 fn test_init_creates_project_structure() {
     let temp = tempfile::TempDir::new().unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .assert()
@@ -29,8 +24,7 @@ fn test_init_creates_project_structure() {
 fn test_init_with_overrides_flag() {
     let temp = tempfile::TempDir::new().unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .arg("--with-overrides")
@@ -43,14 +37,12 @@ fn test_init_with_overrides_flag() {
 #[test]
 fn test_init_already_initialized() {
     let temp = tempfile::TempDir::new().unwrap();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .assert()
         .success();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .assert()
@@ -60,8 +52,7 @@ fn test_init_already_initialized() {
 fn test_build_generates_all_files() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -94,8 +85,7 @@ output_directory: output
 "#;
     fs::write(temp.path().join("slang-roblox.yaml"), config).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -113,8 +103,7 @@ fn test_build_with_yaml_files() {
 "#;
     fs::write(temp.path().join("translations/en.yaml"), yaml).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -132,8 +121,7 @@ fn test_build_with_mixed_formats() {
 "#;
     fs::write(temp.path().join("translations/id.yaml"), yaml).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -160,8 +148,7 @@ id:
 "#;
     fs::write(temp.path().join("overrides.yaml"), overrides).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -181,7 +168,7 @@ id:
 #[test]
 fn test_watch_mode_starts() {
     let temp = common::create_test_project_with_translations();
-    let mut cmd = Command::cargo_bin("roblox-slang").unwrap();
+    let mut cmd = cargo_bin_cmd!("roblox-slang");
     let assert = cmd
         .current_dir(&temp)
         .arg("build")
@@ -205,8 +192,7 @@ fn test_import_basic_csv() {
 "#;
     fs::write(temp.path().join("import.csv"), csv).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("import")
         .arg("import.csv")
@@ -226,8 +212,7 @@ fn test_import_multiple_locales() {
 "#;
     fs::write(temp.path().join("import.csv"), csv).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("import")
         .arg("import.csv")
@@ -246,8 +231,7 @@ fn test_import_with_empty_cells() {
 "#;
     fs::write(temp.path().join("import.csv"), csv).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("import")
         .arg("import.csv")
@@ -263,8 +247,7 @@ fn test_import_with_special_characters() {
 "#;
     fs::write(temp.path().join("import.csv"), csv).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("import")
         .arg("import.csv")
@@ -279,8 +262,7 @@ fn test_validate_missing_flag() {
     let id = r#"{"ui": {"button": "Beli"}}"#;
     fs::write(temp.path().join("translations/id.json"), id).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--missing")
@@ -293,8 +275,7 @@ fn test_validate_missing_flag() {
 fn test_validate_conflicts_flag() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--conflicts")
@@ -306,8 +287,7 @@ fn test_validate_conflicts_flag() {
 fn test_validate_coverage_flag() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--coverage")
@@ -326,8 +306,7 @@ fn test_validate_unused_flag() {
     )
     .unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--unused")
@@ -341,8 +320,7 @@ fn test_validate_unused_flag() {
 fn test_validate_all_flag() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--all")
@@ -358,8 +336,7 @@ fn test_validate_all_flag() {
 fn test_validate_multiple_flags() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--missing")
@@ -380,8 +357,7 @@ fn test_migrate_custom_json_format() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -407,8 +383,7 @@ msgstr "Welcome"
 "#;
     fs::write(temp.path().join("translations.po"), po).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -435,8 +410,7 @@ fn test_migrate_with_snake_to_camel_transform() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -463,8 +437,7 @@ fn test_migrate_with_upper_to_lower_transform() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -491,8 +464,7 @@ fn test_migrate_with_dot_to_nested_transform() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -519,8 +491,7 @@ fn test_migrate_with_no_transform() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -536,8 +507,7 @@ fn test_migrate_with_no_transform() {
 }
 #[test]
 fn test_error_missing_required_argument() {
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .arg("import")
         .assert()
         .failure()
@@ -545,8 +515,7 @@ fn test_error_missing_required_argument() {
 }
 #[test]
 fn test_error_invalid_command() {
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .arg("invalid-command")
         .assert()
         .failure()
@@ -556,8 +525,7 @@ fn test_error_invalid_command() {
 fn test_error_invalid_flag() {
     let temp = common::create_test_project();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .arg("--invalid-flag")
@@ -567,27 +535,36 @@ fn test_error_invalid_flag() {
 }
 #[test]
 fn test_help_flag() {
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .arg("--help")
         .assert()
         .success()
         .stdout(predicate::str::contains("Usage"))
-        .stdout(predicate::str::contains("Commands"));
+        .stdout(predicate::str::contains("Commands"))
+        .stdout(predicate::str::contains(
+            "roblox-slang under rbx-collective",
+        ))
+        .stdout(predicate::str::contains(
+            "Copyright (c) 2026 Iqbal F & RBXCollective",
+        ));
 }
 #[test]
 fn test_version_flag() {
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("roblox-slang"));
+        .stdout(predicate::str::contains("roblox-slang"))
+        .stdout(predicate::str::contains(
+            "roblox-slang under rbx-collective",
+        ))
+        .stdout(predicate::str::contains(
+            "Copyright (c) 2026 Iqbal F & RBXCollective",
+        ));
 }
 #[test]
 fn test_subcommand_help() {
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .arg("build")
         .arg("--help")
         .assert()

@@ -3,15 +3,24 @@ use clap::{Parser, Subcommand};
 use roblox_slang::{cli, utils::validation};
 use std::path::Path;
 
+const COPYRIGHT_NOTICE: &str =
+    "roblox-slang under rbx-collective\nCopyright (c) 2026 Iqbal F & RBXCollective";
+const LONG_VERSION: &str = concat!(
+    env!("CARGO_PKG_VERSION"),
+    "\nroblox-slang under rbx-collective\nCopyright (c) 2026 Iqbal F & RBXCollective"
+);
+
 #[derive(Parser)]
 #[command(name = "roblox-slang")]
 #[command(version)]
+#[command(long_version = LONG_VERSION)]
 #[command(about = "Type-safe internationalization for Roblox experiences")]
 #[command(
     long_about = "Roblox Slang is a CLI tool that generates type-safe Luau code from translation files.\n\
                         Write translations in JSON/YAML, generate type-safe code with autocomplete support.\n\n\
-                        For more information, visit: https://github.com/bookek/roblox-slang"
+                        For more information, visit: https://github.com/mathtechstudio/roblox-slang"
 )]
+#[command(after_help = COPYRIGHT_NOTICE)]
 #[command(author = "Iqbal Fauzien <iqbalfauzien@proton.me>")]
 struct Cli {
     #[command(subcommand)]
