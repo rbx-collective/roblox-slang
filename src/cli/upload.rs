@@ -23,30 +23,19 @@ pub async fn upload(table_id: Option<String>, dry_run: bool, skip_validation: bo
         let mut all_translations = Vec::new();
         let mut parse_errors = Vec::new();
 
+        let input_dir = Path::new(&config.input_directory);
         for locale in &config.supported_locales {
-            let json_path = Path::new(&config.input_directory).join(format!("{}.json", locale));
-            let yaml_path = Path::new(&config.input_directory).join(format!("{}.yaml", locale));
-            let yml_path = Path::new(&config.input_directory).join(format!("{}.yml", locale));
-
-            let translations = if json_path.exists() {
-                match parser::parse_json_file(&json_path, locale) {
-                    Ok(t) => t,
-                    Err(e) => {
-                        parse_errors.push(format!("Failed to parse {} JSON: {}", locale, e));
-                        continue;
-                    }
-                }
-            } else if let Some(path) = [&yaml_path, &yml_path].iter().find(|p| p.exists()) {
-                match parser::parse_yaml_file(path, locale) {
-                    Ok(t) => t,
-                    Err(e) => {
-                        parse_errors.push(format!("Failed to parse {} YAML: {}", locale, e));
-                        continue;
-                    }
-                }
-            } else {
+            let Some(path) = parser::find_locale_file(input_dir, locale) else {
                 parse_errors.push(format!("No translation file found for locale: {}", locale));
                 continue;
+            };
+
+            let translations = match parser::parse_locale_file(&path, locale) {
+                Ok(t) => t,
+                Err(e) => {
+                    parse_errors.push(format!("Failed to parse {} translations: {:#}", locale, e));
+                    continue;
+                }
             };
 
             all_translations.extend(translations);
