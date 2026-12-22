@@ -48,7 +48,6 @@ pub fn create_test_project_with_translations() -> TempDir {
 
     temp
 }
-#[allow(dead_code)]
 pub fn create_test_project_with_config(config: &str) -> TempDir {
     let temp = TempDir::new().unwrap();
 
@@ -58,7 +57,6 @@ pub fn create_test_project_with_config(config: &str) -> TempDir {
 
     temp
 }
-#[allow(dead_code)]
 pub fn generate_translations(count: usize) -> serde_json::Map<String, serde_json::Value> {
     let mut translations = serde_json::Map::new();
 
@@ -70,7 +68,6 @@ pub fn generate_translations(count: usize) -> serde_json::Map<String, serde_json
 
     translations
 }
-#[allow(dead_code)]
 pub fn generate_nested_translations(depth: usize, breadth: usize) -> serde_json::Value {
     fn build_nested(current_depth: usize, max_depth: usize, breadth: usize) -> serde_json::Value {
         if current_depth >= max_depth {
@@ -91,7 +88,6 @@ pub fn generate_nested_translations(depth: usize, breadth: usize) -> serde_json:
 pub fn assert_file_exists(path: &Path) {
     assert!(path.exists(), "File not found: {}", path.display());
 }
-#[allow(dead_code)]
 pub fn assert_file_not_exists(path: &Path) {
     assert!(!path.exists(), "File must not exist: {}", path.display());
 }
@@ -106,7 +102,6 @@ pub fn assert_file_contains(path: &Path, content: &str) {
         content
     );
 }
-#[allow(dead_code)]
 pub fn assert_file_not_contains(path: &Path, content: &str) {
     let file_content = fs::read_to_string(path)
         .unwrap_or_else(|_| panic!("Failed to read file: {}", path.display()));
@@ -118,7 +113,6 @@ pub fn assert_file_not_contains(path: &Path, content: &str) {
         content
     );
 }
-#[allow(dead_code)]
 pub fn assert_dir_exists(path: &Path) {
     assert!(
         path.exists() && path.is_dir(),
@@ -126,7 +120,6 @@ pub fn assert_dir_exists(path: &Path) {
         path.display()
     );
 }
-#[allow(dead_code)]
 pub fn run_cli(args: &[&str]) -> Result<String, String> {
     let output = Command::new("cargo")
         .args(["run", "--"])
@@ -140,20 +133,17 @@ pub fn run_cli(args: &[&str]) -> Result<String, String> {
         Err(String::from_utf8_lossy(&output.stderr).to_string())
     }
 }
-#[allow(dead_code)]
 pub fn get_file_size(path: &Path) -> u64 {
     fs::metadata(path)
         .unwrap_or_else(|_| panic!("Failed to get metadata for: {}", path.display()))
         .len()
 }
-#[allow(dead_code)]
 pub fn count_lines(path: &Path) -> usize {
     let content = fs::read_to_string(path)
         .unwrap_or_else(|_| panic!("Failed to read file: {}", path.display()));
 
     content.lines().count()
 }
-#[allow(dead_code)]
 pub fn create_test_csv(path: &Path, locales: &[&str], keys: &[&str]) {
     let mut csv = String::from("Source,Context,Key");
     for locale in locales {
@@ -172,7 +162,6 @@ pub fn create_test_csv(path: &Path, locales: &[&str], keys: &[&str]) {
 
     fs::write(path, csv).unwrap();
 }
-#[allow(dead_code)]
 pub fn wait_for_file(path: &Path, timeout_secs: u64) -> bool {
     use std::time::{Duration, Instant};
 
@@ -188,7 +177,6 @@ pub fn wait_for_file(path: &Path, timeout_secs: u64) -> bool {
 
     false
 }
-#[allow(dead_code)]
 pub fn assert_json_files_equal(path1: &Path, path2: &Path) {
     let content1 = fs::read_to_string(path1)
         .unwrap_or_else(|_| panic!("Failed to read file: {}", path1.display()));

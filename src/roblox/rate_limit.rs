@@ -4,13 +4,11 @@ use log::{info, warn};
 use std::future::Future;
 use std::time::Duration;
 use tokio::time::sleep;
-#[allow(dead_code)]
 pub struct RateLimiter {
     max_retries: u32,
     base_delay: u64,
 }
 
-#[allow(dead_code)]
 impl RateLimiter {
     pub fn new(max_retries: u32, base_delay: u64) -> Self {
         Self {

@@ -8,7 +8,6 @@ pub struct Translation {
     pub context: Option<String>,
 }
 
-#[allow(dead_code)]
 pub type TranslationMap = HashMap<String, String>;
 
 #[cfg(test)]
