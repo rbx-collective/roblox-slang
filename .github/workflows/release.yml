@@ -61,18 +61,58 @@ jobs:
           echo "$CHANGELOG" > /tmp/changelog.txt
           echo "changelog_file=/tmp/changelog.txt" >> $GITHUB_OUTPUT
 
+      - name: Extract new contributors
+        id: new_contributors
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          PREV_TAG=$(git tag --sort=-version:refname | sed -n '2p')
+
+          if [ -n "$PREV_TAG" ]; then
+            gh api "repos/${{ github.repository }}/releases/generate-notes" \
+              -f tag_name="$TAG" \
+              -f previous_tag_name="$PREV_TAG" \
+              --jq .body > /tmp/generated_notes.md
+          else
+            gh api "repos/${{ github.repository }}/releases/generate-notes" \
+              -f tag_name="$TAG" \
+              --jq .body > /tmp/generated_notes.md
+          fi
+
+          awk '
+            /^## New Contributors/ { in_section = 1; next }
+            in_section && (/^## / || /^\*\*Full Changelog\*\*/) { exit }
+            in_section { print }
+          ' /tmp/generated_notes.md > /tmp/new_contributors.md
+
+          if [ -s /tmp/new_contributors.md ]; then
+            {
+              echo ""
+              echo "## New Contributors"
+              cat /tmp/new_contributors.md
+            } >> /tmp/changelog.txt
+          fi
+
       - name: Create Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          TAG="${{ steps.version.outputs.tag }}"
           CHANGELOG_CONTENT=$(cat ${{ steps.changelog.outputs.changelog_file }})
-          
-          # Create draft release with changelog
-          gh release create ${{ steps.version.outputs.tag }} \
+
+          EXTRA_ARGS=()
+          if [[ "$TAG" == *-* ]]; then
+            EXTRA_ARGS+=(--prerelease)
+          fi
+
+          # Create draft release with changelog and new contributors
+          gh release create "$TAG" \
             --draft \
             --verify-tag \
-            --title "${{ steps.version.outputs.tag }}" \
-            --notes "$CHANGELOG_CONTENT"
+            --title "$TAG" \
+            --notes "$CHANGELOG_CONTENT" \
+            "${EXTRA_ARGS[@]}"
 
   build-release:
     name: build (${{ matrix.target }})

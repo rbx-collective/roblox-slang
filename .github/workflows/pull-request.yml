@@ -1,0 +1,36 @@
+name: pull-request
+
+on:
+  # pull_request_target gives fork PRs write access for comments and labels.
+  # Neither job checks out or executes PR code.
+  pull_request_target:
+    types: [opened, reopened]
+
+jobs:
+  welcome:
+    name: welcome-contributor
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - name: First-time contributor welcome
+        uses: actions/first-interaction@v1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-message: |
+            Hello @${{ github.actor }}, thank you for opening your first pull request in roblox-slang!
+
+            A maintainer will review your changes soon. Please follow the guidelines in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+  labeling:
+    name: auto-labeling
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+    steps:
+      - name: Apply branch labels
+        uses: actions/labeler@v5
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
