@@ -1,8 +1,8 @@
 use super::types::*;
 use anyhow::{Context, Result};
-use serde_yaml::Value;
 use std::collections::HashMap;
 use std::path::Path;
+use yaml_serde::Value;
 pub fn parse_overrides(path: &Path) -> Result<Vec<Translation>> {
     if !path.exists() {
         return Ok(Vec::new());
@@ -11,7 +11,7 @@ pub fn parse_overrides(path: &Path) -> Result<Vec<Translation>> {
     let content = std::fs::read_to_string(path)
         .context(format!("Failed to read override file: {}", path.display()))?;
 
-    let yaml: Value = serde_yaml::from_str(&content)
+    let yaml: Value = yaml_serde::from_str(&content)
         .context(format!("Failed to parse override YAML: {}", path.display()))?;
 
     let mut translations = Vec::new();

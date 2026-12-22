@@ -16,11 +16,9 @@ pub enum CloudSyncError {
     ServerError { status: u16, message: String },
 
     #[error("Network error: {0}")]
-    #[allow(dead_code)]
     NetworkError(String),
 
     #[error("Validation failed in {file}:{line} - {reason}")]
-    #[allow(dead_code)]
     ValidationError {
         file: String,
         line: usize,
@@ -40,25 +38,21 @@ pub struct GetTableEntriesResponse {
     #[serde(alias = "entries", alias = "data")]
     pub entries: Vec<LocalizationEntry>,
     #[serde(skip_serializing_if = "Option::is_none", alias = "nextPageCursor")]
-    #[allow(dead_code)]
     pub next_cursor: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
-#[allow(dead_code)]
 pub struct UpdateTableRequest {
     pub entries: Vec<LocalizationEntry>,
 }
 
 #[derive(Debug, Deserialize)]
-#[allow(dead_code)]
 pub struct ListTablesResponse {
     pub data: Vec<TableInfo>,
 }
 
 /// Roblox localization table metadata.
 #[derive(Debug, Deserialize)]
-#[allow(dead_code)]
 pub struct TableInfo {
     pub id: String,
     pub name: Option<String>,

@@ -11,14 +11,11 @@ pub struct RobloxCloudClient {
 #[derive(Debug, Deserialize)]
 pub struct UpdateResponse {
     #[serde(rename = "failedEntriesAndTranslations")]
-    #[allow(dead_code)]
     pub failed_entries: Vec<serde_json::Value>,
     #[serde(rename = "modifiedEntriesAndTranslations")]
-    #[allow(dead_code)]
     pub modified_entries: Vec<serde_json::Value>,
 }
 #[derive(Debug, Deserialize)]
-#[allow(dead_code)]
 pub struct TableMetadata {
     pub id: String,
     pub name: Option<String>,
@@ -39,7 +36,6 @@ impl RobloxCloudClient {
         })
     }
     #[doc(hidden)]
-    #[allow(dead_code)]
     pub fn set_base_url_for_testing(&mut self, url: String) {
         self.base_url = url;
     }
@@ -117,7 +113,6 @@ impl RobloxCloudClient {
 
         Ok(update_response)
     }
-    #[allow(dead_code)]
     pub async fn get_table_metadata(&self, table_id: &str) -> Result<TableMetadata> {
         let url = format!(
             "{}/legacy-localization-tables/v1/localization-table/tables/{}",
@@ -142,7 +137,6 @@ impl RobloxCloudClient {
 
         Ok(metadata)
     }
-    #[allow(dead_code)]
     pub async fn list_tables(
         &self,
         universe_id: &str,
@@ -170,7 +164,6 @@ impl RobloxCloudClient {
 
         Ok(list_response.data)
     }
-    #[allow(dead_code)]
     pub async fn resolve_table_id(&self, id: &str) -> Result<String> {
         if id.contains('-') && id.len() == 36 {
             return Ok(id.to_string());

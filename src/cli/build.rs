@@ -15,22 +15,9 @@ pub fn build(config_path: &Path) -> Result<()> {
     let mut all_translations = Vec::new();
     let mut total_keys = 0;
 
+    let input_dir = Path::new(&config.input_directory);
     for locale in &config.supported_locales {
-        let json_path = Path::new(&config.input_directory).join(format!("{}.json", locale));
-        let yaml_path = Path::new(&config.input_directory).join(format!("{}.yaml", locale));
-
-        let yml_path = Path::new(&config.input_directory).join(format!("{}.yml", locale));
-
-        let translations = if json_path.exists() {
-            parser::parse_json_file(&json_path, locale)
-                .context(format!("Failed to parse JSON for {}", locale))?
-        } else if yaml_path.exists() {
-            parser::parse_yaml_file(&yaml_path, locale)
-                .context(format!("Failed to parse YAML for {}", locale))?
-        } else if yml_path.exists() {
-            parser::parse_yaml_file(&yml_path, locale)
-                .context(format!("Failed to parse YAML for {}", locale))?
-        } else {
+        let Some(path) = parser::find_locale_file(input_dir, locale) else {
             log::warn!("Translation file not found for locale: {}", locale);
             println!(
                 "{} Translation file not found for locale: {} (tried .json, .yaml, .yml)",
@@ -39,6 +26,9 @@ pub fn build(config_path: &Path) -> Result<()> {
             );
             continue;
         };
+
+        let translations = parser::parse_locale_file(&path, locale)
+            .with_context(|| format!("Failed to parse translations for {}", locale))?;
 
         let key_count = translations.len();
         total_keys += key_count;

@@ -3,7 +3,7 @@ use super::merge::{MergeEngine, MergeStrategy};
 use super::types::{DownloadStats, LocalizationEntry, SyncStats, UploadStats};
 use crate::config::Config;
 use crate::parser::{self, Translation};
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -253,12 +253,7 @@ impl SyncOrchestrator {
         Ok(())
     }
     fn existing_translation_file_path(&self, locale: &str) -> Option<PathBuf> {
-        let input_dir = Path::new(&self.config.input_directory);
-
-        ["json", "yaml", "yml"]
-            .into_iter()
-            .map(|ext| input_dir.join(format!("{}.{}", locale, ext)))
-            .find(|path| path.exists())
+        parser::find_locale_file(Path::new(&self.config.input_directory), locale)
     }
     fn translation_file_path(&self, locale: &str) -> PathBuf {
         self.existing_translation_file_path(locale)
@@ -267,13 +262,7 @@ impl SyncOrchestrator {
             })
     }
     fn read_translation_file(&self, path: &Path, locale: &str) -> Result<Vec<Translation>> {
-        match path.extension().and_then(|ext| ext.to_str()) {
-            Some("json") => parser::parse_json_file(path, locale)
-                .context(format!("Failed to parse {}", path.display())),
-            Some("yaml") | Some("yml") => parser::parse_yaml_file(path, locale)
-                .context(format!("Failed to parse {}", path.display())),
-            _ => bail!("Unsupported translation file: {}", path.display()),
-        }
+        parser::parse_locale_file(path, locale)
     }
     fn translations_to_entries(&self, translations: &[Translation]) -> Vec<LocalizationEntry> {
         use super::types::{EntryMetadata, Identifier, Translation as ApiTranslation};
@@ -349,13 +338,16 @@ impl SyncOrchestrator {
         use crate::utils::flatten::unflatten_translations;
 
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).context(format!("Failed to create {}", parent.display()))?;
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent)
+                    .context(format!("Failed to create {}", parent.display()))?;
+            }
         }
 
         let nested = unflatten_translations(translations);
         let content = match path.extension().and_then(|ext| ext.to_str()) {
             Some("yaml") | Some("yml") => {
-                serde_yaml::to_string(&nested).context("Failed to serialize translations")?
+                yaml_serde::to_string(&nested).context("Failed to serialize translations")?
             }
             _ => {
                 serde_json::to_string_pretty(&nested).context("Failed to serialize translations")?
@@ -367,25 +359,34 @@ impl SyncOrchestrator {
         Ok(())
     }
     fn write_conflicts_file(&self, conflicts: &[super::merge::Conflict]) -> Result<()> {
-        let mut by_locale: HashMap<String, Vec<&super::merge::Conflict>> = HashMap::new();
+        use serde::Serialize;
+        use std::collections::BTreeMap;
+
+        #[derive(Serialize)]
+        struct ConflictEntry<'a> {
+            local: &'a str,
+            cloud: &'a str,
+        }
+
+        let mut by_locale: BTreeMap<&str, BTreeMap<&str, ConflictEntry<'_>>> = BTreeMap::new();
         for conflict in conflicts {
             by_locale
-                .entry(conflict.locale.clone())
+                .entry(conflict.locale.as_str())
                 .or_default()
-                .push(conflict);
+                .insert(
+                    conflict.key.as_str(),
+                    ConflictEntry {
+                        local: conflict.local_value.as_str(),
+                        cloud: conflict.cloud_value.as_str(),
+                    },
+                );
         }
-        let mut yaml_content = String::from("# Translation Conflicts\n");
-        yaml_content.push_str("# Resolve these conflicts manually\n\n");
 
-        for (locale, locale_conflicts) in by_locale {
-            yaml_content.push_str(&format!("{}:\n", locale));
-            for conflict in locale_conflicts {
-                yaml_content.push_str(&format!("  {}:\n", conflict.key));
-                yaml_content.push_str(&format!("    local: \"{}\"\n", conflict.local_value));
-                yaml_content.push_str(&format!("    cloud: \"{}\"\n", conflict.cloud_value));
-            }
-            yaml_content.push('\n');
-        }
+        let body = yaml_serde::to_string(&by_locale).context("Failed to serialize conflicts")?;
+        let yaml_content = format!(
+            "# Translation Conflicts\n# Resolve these conflicts manually\n\n{}",
+            body
+        );
 
         let conflicts_path = Path::new(&self.config.output_directory).join("conflicts.yaml");
         fs::create_dir_all(&self.config.output_directory)
@@ -799,5 +800,48 @@ mod tests {
         let content = fs::read_to_string(path).unwrap();
         assert!(content.contains("ui:"));
         assert!(content.contains("buy: Buy"));
+    }
+
+    #[test]
+    fn test_write_conflicts_file_escapes_yaml_and_sorts_deterministically() {
+        use super::super::merge::Conflict;
+
+        let temp_dir = TempDir::new().unwrap();
+        let config = Config {
+            output_directory: temp_dir.path().to_string_lossy().to_string(),
+            ..Default::default()
+        };
+        let client = RobloxCloudClient::new("test_key".to_string()).unwrap();
+        let orchestrator = SyncOrchestrator::new(client, config);
+        let conflicts = vec![
+            Conflict {
+                key: "ui.quote".to_string(),
+                locale: "id".to_string(),
+                local_value: "He said \"halo\"\nline 2".to_string(),
+                cloud_value: "Dia bilang \"hi\"".to_string(),
+            },
+            Conflict {
+                key: "ui.alpha".to_string(),
+                locale: "en".to_string(),
+                local_value: "Local".to_string(),
+                cloud_value: "Cloud".to_string(),
+            },
+        ];
+
+        orchestrator.write_conflicts_file(&conflicts).unwrap();
+
+        let content = fs::read_to_string(temp_dir.path().join("conflicts.yaml")).unwrap();
+        let parsed: yaml_serde::Value = yaml_serde::from_str(&content).unwrap();
+        assert_eq!(
+            parsed["id"]["ui.quote"]["local"].as_str(),
+            Some("He said \"halo\"\nline 2")
+        );
+        assert_eq!(
+            parsed["id"]["ui.quote"]["cloud"].as_str(),
+            Some("Dia bilang \"hi\"")
+        );
+        let en_pos = content.find("\nen:").unwrap();
+        let id_pos = content.find("\nid:").unwrap();
+        assert!(en_pos < id_pos);
     }
 }

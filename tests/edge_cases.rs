@@ -1,10 +1,6 @@
-#![allow(deprecated)]
-#![allow(clippy::empty_line_after_doc_comments)]
-#![allow(clippy::doc_lazy_continuation)]
-
 mod common;
 
-use assert_cmd::Command;
+use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::fs;
 #[test]
@@ -12,8 +8,7 @@ fn test_empty_json_file() {
     let temp = common::create_test_project();
     fs::write(temp.path().join("translations/en.json"), "{}").unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -24,8 +19,7 @@ fn test_empty_yaml_file() {
     let temp = common::create_test_project();
     fs::write(temp.path().join("translations/en.yaml"), "---").unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -36,8 +30,7 @@ fn test_completely_empty_file() {
     let temp = common::create_test_project();
     fs::write(temp.path().join("translations/en.json"), "").unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -49,8 +42,7 @@ fn test_malformed_json() {
     let temp = common::create_test_project();
     fs::write(temp.path().join("translations/en.json"), "{ invalid json }").unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -67,8 +59,7 @@ ui:
 "#;
     fs::write(temp.path().join("translations/en.yaml"), invalid_yaml).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -85,8 +76,7 @@ fn test_json_with_trailing_comma() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -101,8 +91,7 @@ fn test_unicode_in_keys() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -119,8 +108,7 @@ fn test_emojis_in_values() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -138,8 +126,7 @@ fn test_escape_sequences() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -157,8 +144,7 @@ fn test_special_lua_characters() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -178,8 +164,7 @@ fn test_many_translations() {
     let json = serde_json::to_string_pretty(&translations).unwrap();
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -212,8 +197,7 @@ fn test_deep_nesting() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -236,8 +220,7 @@ fn test_very_long_keys() {
     );
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -257,8 +240,7 @@ fn test_very_long_values() {
     );
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -268,8 +250,7 @@ fn test_very_long_values() {
 fn test_missing_config_file() {
     let temp = tempfile::TempDir::new().unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -279,8 +260,7 @@ fn test_missing_config_file() {
 #[test]
 fn test_missing_translation_file() {
     let temp = common::create_test_project();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -293,8 +273,7 @@ fn test_missing_output_directory() {
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
     fs::remove_dir_all(temp.path().join("output")).ok();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -313,8 +292,7 @@ fn test_duplicate_keys_in_same_file() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -333,8 +311,7 @@ fn test_mixed_types_in_json() {
 }"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -347,8 +324,7 @@ fn test_single_character_key() {
     let json = r#"{"a": "Value"}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -361,8 +337,7 @@ fn test_single_character_value() {
     let json = r#"{"ui": {"button": "X"}}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -375,8 +350,7 @@ fn test_empty_string_value() {
     let json = r#"{"ui": {"button": ""}}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -389,8 +363,7 @@ fn test_whitespace_only_value() {
     let json = r#"{"ui": {"button": "   "}}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -412,8 +385,7 @@ output_directory: output
     let json = r#"{"ui": {"button": "Buy"}}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -450,8 +422,7 @@ output_directory: output
     let json = r#"{"ui": {"button": "Buy"}}"#;
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()

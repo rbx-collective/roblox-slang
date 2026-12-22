@@ -1,10 +1,6 @@
-#![allow(deprecated)]
-#![allow(clippy::empty_line_after_doc_comments)]
-#![allow(clippy::doc_lazy_continuation)]
-
 mod common;
 
-use assert_cmd::Command;
+use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::fs;
 use std::time::{Duration, Instant};
@@ -44,8 +40,7 @@ fn test_10k_translations() {
     fs::write(temp.path().join("translations/en.json"), &json).unwrap();
     let start = Instant::now();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -97,8 +92,7 @@ output_directory: output
     }
     let start = Instant::now();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -141,8 +135,7 @@ fn test_1mb_translation_file() {
     fs::write(temp.path().join("translations/en.json"), &json).unwrap();
     let start = Instant::now();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -172,8 +165,7 @@ fn test_very_deep_nesting() {
 
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -187,7 +179,7 @@ fn test_rapid_file_changes() {
     use std::process::{Command as StdCommand, Stdio};
 
     let temp = common::create_test_project_with_translations();
-    let bin_path = assert_cmd::cargo::cargo_bin("roblox-slang");
+    let bin_path = assert_cmd::cargo::cargo_bin!("roblox-slang");
     let mut child = StdCommand::new(bin_path)
         .current_dir(&temp)
         .arg("build")
@@ -218,8 +210,7 @@ fn test_repeated_builds() {
     for i in 0..10 {
         let start = Instant::now();
 
-        Command::cargo_bin("roblox-slang")
-            .unwrap()
+        cargo_bin_cmd!("roblox-slang")
             .current_dir(&temp)
             .arg("build")
             .assert()
@@ -279,8 +270,7 @@ output_directory: output
 
     let start = Instant::now();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -308,8 +298,7 @@ fn test_very_long_keys() {
 
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -335,8 +324,7 @@ fn test_very_long_values() {
 
     fs::write(temp.path().join("translations/en.json"), json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -363,8 +351,7 @@ fn test_concurrent_builds() {
             thread::spawn(move || {
                 let temp = common::create_test_project_with_translations();
 
-                Command::cargo_bin("roblox-slang")
-                    .unwrap()
+                cargo_bin_cmd!("roblox-slang")
                     .current_dir(&temp)
                     .arg("build")
                     .assert()
@@ -423,8 +410,7 @@ output_directory: output
 
     let start = Instant::now();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -462,8 +448,7 @@ fn test_all_features_combined() {
 "#;
     fs::write(temp.path().join("overrides.yaml"), overrides).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()

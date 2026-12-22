@@ -15,24 +15,14 @@ pub fn validate(
     let config = config::load_config(config_path).context("Failed to load config")?;
     let mut all_translations = Vec::new();
 
+    let input_dir = Path::new(&config.input_directory);
     for locale in &config.supported_locales {
-        let json_path = Path::new(&config.input_directory).join(format!("{}.json", locale));
-        let yaml_path = Path::new(&config.input_directory).join(format!("{}.yaml", locale));
-
-        let yml_path = Path::new(&config.input_directory).join(format!("{}.yml", locale));
-
-        let translations = if json_path.exists() {
-            parser::parse_json_file(&json_path, locale)
-                .context(format!("Failed to parse JSON for {}", locale))?
-        } else if yaml_path.exists() {
-            parser::parse_yaml_file(&yaml_path, locale)
-                .context(format!("Failed to parse YAML for {}", locale))?
-        } else if yml_path.exists() {
-            parser::parse_yaml_file(&yml_path, locale)
-                .context(format!("Failed to parse YAML for {}", locale))?
-        } else {
+        let Some(path) = parser::find_locale_file(input_dir, locale) else {
             continue;
         };
+
+        let translations = parser::parse_locale_file(&path, locale)
+            .with_context(|| format!("Failed to parse translations for {}", locale))?;
 
         all_translations.extend(translations);
     }

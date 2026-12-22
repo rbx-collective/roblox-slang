@@ -1,18 +1,13 @@
-#![allow(deprecated)]
-#![allow(clippy::empty_line_after_doc_comments)]
-#![allow(clippy::doc_lazy_continuation)]
-
 mod common;
 
-use assert_cmd::Command;
+use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::fs;
 #[test]
 fn test_init_command() {
     let temp = tempfile::TempDir::new().unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .assert()
@@ -25,8 +20,7 @@ fn test_init_command() {
 fn test_build_command_basic() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -42,8 +36,7 @@ fn test_build_command_basic() {
 fn test_build_generates_correct_luau() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -59,8 +52,7 @@ fn test_build_generates_correct_luau() {
 fn test_build_generates_type_definitions() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -74,8 +66,7 @@ fn test_build_generates_type_definitions() {
 fn test_validate_command_all() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--all")
@@ -105,8 +96,7 @@ fn test_validate_missing_keys() {
 }"#;
     fs::write(temp.path().join("translations/id.json"), id_json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--missing")
@@ -119,8 +109,7 @@ fn test_validate_missing_keys() {
 fn test_validate_coverage() {
     let temp = common::create_test_project_with_translations();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--coverage")
@@ -140,8 +129,7 @@ fn test_import_csv() {
 "#;
     fs::write(temp.path().join("import.csv"), csv_content).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("import")
         .arg("import.csv")
@@ -163,8 +151,7 @@ fn test_migrate_custom_json() {
 }"#;
     fs::write(temp.path().join("custom.json"), custom_json).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -186,8 +173,7 @@ msgstr "Buy"
 "#;
     fs::write(temp.path().join("translations.po"), po_content).unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("migrate")
         .arg("--from")
@@ -204,8 +190,7 @@ msgstr "Buy"
 #[test]
 fn test_complete_workflow() {
     let temp = tempfile::TempDir::new().unwrap();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("init")
         .assert()
@@ -215,14 +200,12 @@ fn test_complete_workflow() {
 
     let id_json = r#"{"ui": {"button": "Beli"}}"#;
     fs::write(temp.path().join("translations/id.json"), id_json).unwrap();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
         .success();
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("validate")
         .arg("--all")
@@ -236,8 +219,7 @@ fn test_complete_workflow() {
 fn test_error_handling_missing_config() {
     let temp = tempfile::TempDir::new().unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()
@@ -249,8 +231,7 @@ fn test_error_handling_invalid_json() {
     let temp = common::create_test_project();
     fs::write(temp.path().join("translations/en.json"), "{ invalid json }").unwrap();
 
-    Command::cargo_bin("roblox-slang")
-        .unwrap()
+    cargo_bin_cmd!("roblox-slang")
         .current_dir(&temp)
         .arg("build")
         .assert()

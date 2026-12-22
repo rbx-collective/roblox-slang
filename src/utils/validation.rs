@@ -73,6 +73,13 @@ pub fn validate_translation_key(key: &str) -> Result<()> {
 
     Ok(())
 }
+fn capitalize_first(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
 pub fn validate_file_exists(path: &Path, description: &str) -> Result<()> {
     if !path.exists() {
         bail!(
@@ -82,13 +89,7 @@ pub fn validate_file_exists(path: &Path, description: &str) -> Result<()> {
              \n\
              If you're starting a new project, run:\n\
              roblox-slang init",
-            description
-                .chars()
-                .next()
-                .unwrap()
-                .to_uppercase()
-                .to_string()
-                + &description[1..],
+            capitalize_first(description),
             path.display()
         );
     }
@@ -98,13 +99,7 @@ pub fn validate_file_exists(path: &Path, description: &str) -> Result<()> {
             "{} is not a file: {}\n\
              \n\
              Expected a file, but found a directory.",
-            description
-                .chars()
-                .next()
-                .unwrap()
-                .to_uppercase()
-                .to_string()
-                + &description[1..],
+            capitalize_first(description),
             path.display()
         );
     }
@@ -120,13 +115,7 @@ pub fn validate_directory_exists(path: &Path, description: &str) -> Result<()> {
              \n\
              If you're starting a new project, run:\n\
              roblox-slang init",
-            description
-                .chars()
-                .next()
-                .unwrap()
-                .to_uppercase()
-                .to_string()
-                + &description[1..],
+            capitalize_first(description),
             path.display()
         );
     }
@@ -136,13 +125,7 @@ pub fn validate_directory_exists(path: &Path, description: &str) -> Result<()> {
             "{} is not a directory: {}\n\
              \n\
              Expected a directory, but found a file.",
-            description
-                .chars()
-                .next()
-                .unwrap()
-                .to_uppercase()
-                .to_string()
-                + &description[1..],
+            capitalize_first(description),
             path.display()
         );
     }
@@ -474,5 +457,12 @@ mod tests {
         assert!(result.is_err());
         let err = result.unwrap_err().to_string();
         assert!(err.contains("cannot start with a digit"));
+    }
+
+    #[test]
+    fn test_capitalize_first_handles_empty_and_unicode() {
+        assert_eq!(capitalize_first(""), "");
+        assert_eq!(capitalize_first("source file"), "Source file");
+        assert_eq!(capitalize_first("éxample"), "Éxample");
     }
 }
