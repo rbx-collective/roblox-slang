@@ -1,4 +1,4 @@
-name: Welcome First-Time Contributors
+name: welcome
 
 on:
   pull_request_target:
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   welcome:
+    name: welcome-contributor
     runs-on: ubuntu-latest
     steps:
       - name: Welcome first-time contributors
