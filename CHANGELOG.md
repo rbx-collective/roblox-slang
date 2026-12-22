@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-22
+
+Merry Christmas 🎄 and an early Happy New Year! While waiting for Santa to check his list twice, we checked `cargo audit` once and cleared out 20 advisories, a few sneaky bugs, and some dusty CI workflows so `3.0.2` starts the holidays clean.
+
+### Changed
+
+- Updated `LICENSE` copyright to `Iqbal F & RBXCollective` (#24).
+- Added `roblox-slang under rbx-collective` and `Copyright (c) 2026 Iqbal F & RBXCollective` to `--help` and `--version`, keeping `-V` short (#24).
+- Shared locale lookup and parsing through `parser::{find_locale_file, parse_locale_file}` in `build`, `validate`, `upload`, and `sync` (#24).
+- Moved the 17 Roblox locale entries into `const ROBLOX_LOCALES` in `utils::locales` (#24).
+- Removed 35 redundant `dead_code` and clippy suppressions across `src/` and `tests/` (#24).
+- Migrated deprecated `assert_cmd::cargo_bin` calls to `cargo_bin_cmd!` and `cargo_bin!` (#24).
+- Replaced `serde_yaml` with `yaml_serde` `0.10.7`, which replaces `unsafe-libyaml` with `libyaml-rs` `0.3.0` (#24).
+- Upgraded `env_logger` to `0.11`, removing `humantime` (#24).
+- Moved `heck` to `[dev-dependencies]` and removed the unused direct `rand` dependency (#24).
+- Added an MSRV `1.88` CI check (`ci/msrv-1.88`) (#23).
+- Split CI so pull requests run `lint`, `commit-lint`, `msrv-1.88`, `security-audit`, and `test-suite` on Ubuntu `stable`, while `test-matrix`, `benchmarks`, `test-coverage`, and `build-release` run only on push and `workflow_dispatch` (#23, #26).
+- Renamed workflow and job display names to lowercase kebab-case and moved `ci/stress-tests` to `workflow_dispatch` only (#25).
+- Updated `CODEOWNERS` to `* @protheeuz @lvsandalsrbx @bookek/maintainers` (#26).
+- Added `pull-request.yml`, `labeler.yml`, and `ci/commit-lint` to match `rbx-collective/satset` (#26).
+- Added a `New Contributors` section and automatic `--prerelease` tagging to `release.yml` (#26).
+- Rewrote `README.md` with Rokit-only installation, a direct link to Releases, `rbx-collective/roblox-slang` URLs, the verified `405_passing` badge, and accurate `ROBLOX_CLOUD_API_KEY` and `namespace` notes (#27).
+
+### Fixed
+
+- Guarded bare-filename and empty parent paths in migrators (`create_parent_dir`) and `SyncOrchestrator::write_translation_file` (#24).
+- Updated `cli::watch` to follow `config.input_directory` and enabled `overrides.file` regardless of extension (#24).
+- Changed embedded locale collection in `generator/luau.rs` from `HashSet` to `BTreeSet` for deterministic output (#24).
+- Serialized `conflicts.yaml` with `BTreeMap` and `yaml_serde::to_string` so quotes and newlines produce valid, deterministic YAML (#24).
+- Replaced four repeated capitalization slices in `utils/validation.rs` with panic-safe `capitalize_first` (#24).
+- Preserved JSON and YAML parse error details in `cli::upload` by removing redundant `.context(...)` wrapping in `parser::parse_locale_file` and formatting errors with `{:#}` (#24).
+- Fixed stale `slang-roblox init` hints in `src/config/mod.rs` and the stale `bookek/roblox-slang` URL in `src/main.rs` (#24).
+
+### Removed
+
+- Deleted `.github/workflows/changelog.yml` (#23).
+- Deleted `.github/workflows/release-drafter.yml`, `.github/release-drafter.yml`, and `.github/workflows/welcome.yml` (#26).
+
+### Security
+
+- Bumped `rustls-webpki` to `0.103.16` (locked at `0.103.17`) and updated `Cargo.lock` to resolve all 20 `cargo audit` vulnerabilities and 6 warnings (#24).
+- Updated `anyhow`, `crossbeam-epoch`, `futures-util`, `h2`, `hyper`, `pin-project-lite`, `quinn-proto`, `quinn-udp`, `rustix`, `rustls`, `serde_json`, `tokio`, `url`, and `webpki-roots` (#24).
+- Removed unmaintained transitive crates `humantime` and `pin-utils` (#24).
+
 ## [3.0.1] - 2026-05-30
 
 Stylua came to the party, saw the generated whitespace, and asked everyone to

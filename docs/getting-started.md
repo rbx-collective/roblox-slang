@@ -10,97 +10,52 @@ Complete guide to get started with Roblox Slang in your project.
 
 ## Installation
 
-### Step 1: Install the CLI Tool
+### Step 1: Install the CLI tool
 
-Choose your preferred toolchain manager. All three options work identically - they automatically download the correct pre-built binary for your platform from GitHub Releases.
+#### Rokit
 
-#### Option A: Rokit (Recommended)
-
-[Rokit](https://github.com/rojo-rbx/rokit) is the fastest and most modern toolchain manager.
+Install [Rokit](https://github.com/rojo-rbx/rokit), then add Roblox Slang to your project or globally:
 
 ```bash
-# Add to your project
-rokit add mathtechstudio/roblox-slang
-
-# Or install globally
-rokit add --global mathtechstudio/roblox-slang
+rokit add rbx-collective/roblox-slang
+rokit add --global rbx-collective/roblox-slang
 ```
 
-**rokit.toml:**
+Or pin it in `rokit.toml`:
 
 ```toml
 [tools]
-roblox-slang = "mathtechstudio/roblox-slang@3.0.1"
+roblox-slang = "rbx-collective/roblox-slang@<latest-version>"
 ```
 
-#### Option B: Aftman
+#### Pre-built binaries
 
-> Aftman is no longer actively maintained. For new projects, use [Rokit](#option-a-rokit-recommended) or [Foreman](#option-c-foreman).
+Download a pre-built archive for Linux, Windows, or macOS from [Releases](https://github.com/rbx-collective/roblox-slang/releases), extract it, and add the binary to your `PATH`.
 
-[Aftman](https://github.com/LPGhatguy/aftman) provides exact version dependencies and trust-based security.
+#### Cargo
 
 ```bash
-# Add to your project
-aftman add mathtechstudio/roblox-slang
-
-# Or install globally
-aftman add --global mathtechstudio/roblox-slang
-```
-
-**aftman.toml:**
-
-```toml
-[tools]
-roblox-slang = "mathtechstudio/roblox-slang@3.0.1"
-```
-
-#### Option C: Foreman
-
-[Foreman](https://github.com/Roblox/foreman) is the original Roblox toolchain manager, battle-tested in production.
-
-**foreman.toml:**
-
-```toml
-[tools]
-roblox-slang = { github = "mathtechstudio/roblox-slang", version = "3.0.1" }
-```
-
-```bash
-foreman install
-```
-
-#### Option D: Manual Installation
-
-Download pre-built binaries from [GitHub Releases](https://github.com/mathtechstudio/roblox-slang/releases):
-
-- `roblox-slang-3.0.1-linux-x86_64.zip`
-- `roblox-slang-3.0.1-linux-aarch64.zip`
-- `roblox-slang-3.0.1-windows-x86_64.zip`
-- `roblox-slang-3.0.1-windows-aarch64.zip`
-- `roblox-slang-3.0.1-macos-x86_64.zip`
-- `roblox-slang-3.0.1-macos-aarch64.zip`
-
-Extract the archive and add the binary to your PATH.
-
-#### Option E: From Source (Cargo)
-
-```bash
-# Install from crates.io
 cargo install roblox-slang
 
 # Or build from source
-git clone https://github.com/mathtechstudio/roblox-slang.git
+git clone https://github.com/rbx-collective/roblox-slang.git
 cd roblox-slang
 cargo install --locked --path .
 ```
 
-### Step 2: Verify Installation
+### Step 2: Verify installation
 
 ```bash
 roblox-slang --version
 ```
 
-Expected output: `roblox-slang 3.0.1`
+Expected output:
+
+```text
+roblox-slang <latest-version>
+roblox-slang under rbx-collective
+Copyright (c) 2026 Iqbal F & RBXCollective
+```
 
 ## Creating Your First Translation Project
 

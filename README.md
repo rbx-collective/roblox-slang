@@ -52,7 +52,7 @@ Or pin it in `rokit.toml`:
 
 ```toml
 [tools]
-roblox-slang = "rbx-collective/roblox-slang@3.0.1"
+roblox-slang = "rbx-collective/roblox-slang@<latest-version>"
 ```
 
 ### Pre-built binaries
@@ -74,7 +74,7 @@ cargo install --locked --path .
 
 ```bash
 roblox-slang --version
-# roblox-slang 3.0.1
+# roblox-slang <latest-version>
 # roblox-slang under rbx-collective
 # Copyright (c) 2026 Iqbal F & RBXCollective
 ```
