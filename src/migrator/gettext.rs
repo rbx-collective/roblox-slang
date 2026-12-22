@@ -20,7 +20,7 @@ pub fn migrate_gettext(
         })
         .collect();
     let nested = unflatten_to_json(&transformed);
-    fs::create_dir_all(output_path.parent().unwrap())?;
+    super::create_parent_dir(output_path)?;
     let output_json = serde_json::to_string_pretty(&nested)?;
     fs::write(output_path, output_json)?;
 

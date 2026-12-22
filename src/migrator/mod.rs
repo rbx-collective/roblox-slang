@@ -16,6 +16,15 @@ pub enum KeyTransform {
     DotToNested,
     None,
 }
+pub(crate) fn create_parent_dir(path: &Path) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn migrate(
     format: MigrationFormat,
     input_path: &Path,
@@ -123,5 +132,10 @@ msgstr "World"
         );
 
         assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_create_parent_dir_bare_filename() {
+        assert!(create_parent_dir(Path::new("output.json")).is_ok());
     }
 }

@@ -173,7 +173,7 @@ pub fn generate_luau_with_full_config(
         let supported_locales: Vec<String> = translations
             .iter()
             .map(|t| t.locale.clone())
-            .collect::<std::collections::HashSet<_>>()
+            .collect::<std::collections::BTreeSet<_>>()
             .into_iter()
             .collect();
         generate_embedded_data(&mut code, translations, &supported_locales);
@@ -2613,4 +2613,42 @@ fn test_namespace_dedupes_sanitized_parent_paths() {
     );
     assert!(code.contains("\tself.ui_menu.a.open = function()"));
     assert!(code.contains("\tself.ui_menu.b.close = function()"));
+}
+
+#[test]
+fn test_embedded_locales_emitted_in_sorted_order() {
+    let translations = vec![
+        Translation {
+            key: "ui.ok".to_string(),
+            value: "OK".to_string(),
+            locale: "en".to_string(),
+            context: None,
+        },
+        Translation {
+            key: "ui.ok".to_string(),
+            value: "はい".to_string(),
+            locale: "ja".to_string(),
+            context: None,
+        },
+        Translation {
+            key: "ui.ok".to_string(),
+            value: "OK".to_string(),
+            locale: "de".to_string(),
+            context: None,
+        },
+        Translation {
+            key: "ui.ok".to_string(),
+            value: "Oke".to_string(),
+            locale: "id".to_string(),
+            context: None,
+        },
+    ];
+
+    let code = generate_luau_with_full_config(&translations, "en", None, None).unwrap();
+
+    let de_pos = code.find("[\"de\"] = {").unwrap();
+    let en_pos = code.find("[\"en\"] = {").unwrap();
+    let id_pos = code.find("[\"id\"] = {").unwrap();
+    let ja_pos = code.find("[\"ja\"] = {").unwrap();
+    assert!(de_pos < en_pos && en_pos < id_pos && id_pos < ja_pos);
 }
